@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Usuarios</title>
+</head>
+<body>
+    <h2>Usuários Cadastrados</h2>
+
+    <ul id="lista-tela"></ul> <br>
+    <a href="cadastro.html">Voltar para o Cadastro</a>
+    <script>
+        function carregarDados(){
+            const ul = document.getElementById('lista-tela');
+
+            // Lemos os dados convertendo de volta para Array
+            let lista = JSON.parse(localStorage.getItem('bancoUsuarios')) || [];
+
+            ul.innerHTML = ''; // Limpa a tela antes de escrever
+
+            // Varremos a lista e criamos os itens (com o botão de excluir)
+            lista.forEach(function(usuario, index) {
+                ul.innerHTML += `
+                    <li>
+                        <strong>${usuario.nome}</strong> - ${usuario.email}
+                        <button onClick="deletar(${index})" style="color: red; margin-left: 10px;">Excluir</button>
+                        <button onClick="editar(${index})" style="color: blue; margin-left: 10px;">Editar</button>
+                    </li>        
+                `;
+            });
+        }
+        // A função de exclusão
+        function deletar(index){
+            if(confirm("Tem certeza que deseja apagar?")){
+                let lista = JSON.parse(localStorage.getItem('bancoUsuarios'));
+
+                // O splice arrance 1 item da lista baseado na posição (index)
+                lista.splice(index, 1);
+
+                // Salvamos a nova lista atualçizada e recarregamos a tela
+                localStorage.setItem('bancoUsuarios', JSON.stringify(lista));
+                carregarDados();
+            }
+        }
+        function editar(index){
+
+            // Lê a lista do localStorage
+            let lista = JSON.parse(localStorage.getItem('bancoUsuarios')) || [];
+
+            // Pega o usuário selecionado
+            let usuario = lista[index];
+
+            // Pergunta o novo nome
+            let novoNome = prompt("Digite o novo nome:", usuario.nome);
+
+            // Se cancelar o prompt, para a função
+            if(novoNome === null){
+                return;
+            }
+
+            // Pergunta o novo email
+            let novoEmail = prompt("Digite o novo e-mail:", usuario.email);
+
+            // Se cancelar o prompt, para a função
+            if(novoEmail === null){
+                return;
+            }
+
+            // Atualiza os dados do usuário
+            lista[index].nome = novoNome;
+            lista[index].email = novoEmail;
+
+            // Salva novamente no localStorage
+            localStorage.setItem('bancoUsuarios', JSON.stringify(lista));
+
+            // Atualiza a tela
+            carregarDados();
+
+            alert("Usuário atualizado com sucesso!");
+        }
+        // Chama a função para rodar assim que a pagina abre!
+        carregarDados();
+    </script>
+</body>
+</html>
